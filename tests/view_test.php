@@ -21,6 +21,8 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->dirroot . '/mod/livewebinar/locallib.php');
 
+#[\PHPUnit\Framework\Attributes\CoversFunction('livewebinar_get_panel_url')]
+#[\PHPUnit\Framework\Attributes\CoversFunction('livewebinar_request_report')]
 /**
  * Access checks for the event page.
  *
@@ -31,8 +33,6 @@ require_once($CFG->dirroot . '/mod/livewebinar/locallib.php');
  * @copyright  2026 LiveWebinar by RTCLAB Sp. z o.o.
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[\PHPUnit\Framework\Attributes\CoversFunction('livewebinar_get_panel_url')]
-#[\PHPUnit\Framework\Attributes\CoversFunction('livewebinar_request_report')]
 final class view_test extends \advanced_testcase {
     /** @var array Original form data. */
     private $post;
