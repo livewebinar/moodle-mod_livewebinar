@@ -31,7 +31,15 @@ require_once(__DIR__ . '/../../lib/moodlelib.php');
 require_login($course, true, $cm);
 
 $context = context_module::instance($cm->id);
+require_capability('mod/livewebinar:view', $context);
 $ismanager = has_capability('mod/livewebinar:addinstance', $context);
+$service = new mod_livewebinar_client();
+$auth = livewebinar_get_auth_item($livewebinar->user_id);
+$reportrequested = optional_param('genreport', false, PARAM_BOOL);
+if ($reportrequested) {
+    livewebinar_request_report($context, $livewebinar, $service, $auth);
+}
+
 livewebinar_view($livewebinar, $course, $cm, $context);
 
 // Print the page header.
@@ -39,40 +47,9 @@ $PAGE->set_url('/mod/livewebinar/view.php', ['id' => $cm->id]);
 $PAGE->set_title(format_string($livewebinar->name));
 $PAGE->set_heading(format_string($course->fullname));
 
-$service = new mod_livewebinar_client();
-$auth = livewebinar_get_auth_item($livewebinar->user_id);
 $widget = $service->widget_get($auth, $livewebinar->widget_id);
 $recordinglist = $service->widget_get_recordings($auth, $livewebinar->widget_id);
 $userwidgettoken = $service->get_user_widget_token($auth, $widget, $livewebinar->widget_id, $USER->id);
-
-$genreport = optional_param('genreport', 0, PARAM_INT);
-$appautologin = optional_param('appautologin', 0, PARAM_INT);
-$reportrequested = false;
-if ($genreport) {
-    $reportrequested = true;
-    if (!isset($SESSION->mod_livewebinar_report_requested)) {
-        $SESSION->mod_livewebinar_report_requested = [];
-    }
-    if (empty($SESSION->mod_livewebinar_report_requested[$livewebinar->id])) {
-        $service->create_report($auth, $livewebinar->widget_id);
-        $SESSION->mod_livewebinar_report_requested[$livewebinar->id] = time();
-    }
-}
-
-$config = get_config('mod_livewebinar');
-$appdomain = 'https://app.livewebinar.com';
-if (!empty($config->appdomain)) {
-    $appdomain = $config->appdomain;
-}
-$appdomain = rtrim($appdomain, '/');
-
-if ($appautologin) {
-    $autologintoken = $service->get_autologin_token($auth, $appdomain);
-    $redirectto = '/widgets/details/' . $livewebinar->widget_id;
-    $autologinurl = $appdomain . '/account_auto_login/' . urlencode($autologintoken) .
-        '?redirect_to=' . urlencode($redirectto);
-    redirect($autologinurl);
-}
 
 $strtime = get_string('start_time', 'mod_livewebinar');
 $strpassword = get_string('password', 'mod_livewebinar');
@@ -104,15 +81,7 @@ $table->data[] = [$strroomid . ':', $widget->token];
 $table->data[] = [$strtime . ':', $strtimevalue];
 $table->data[] = [$strpassword . ':', $widget->password];
 
-$admins = get_admins();
-$isadmin = false;
-foreach ($admins as $admin) {
-    if ($USER->id == $admin->id) {
-        $isadmin = true;
-        break;
-    }
-}
-
+$isadmin = is_siteadmin();
 $nickname = '';
 if (empty($USER->firstname) && empty($USER->lastname)) {
     $nickname = $USER->username;
@@ -143,11 +112,14 @@ if ($isadmin || $ismanager || !$widget->start_date) {
     }
 }
 
-$reporturl = null;
-$applink = null;
-if ($isadmin || $ismanager) {
-    $reporturl = new moodle_url($PAGE->url, ['genreport' => 1]);
-    $applink = new moodle_url($PAGE->url, ['appautologin' => 1]);
+$reportbutton = '';
+$panelurl = '';
+if ($ismanager) {
+    $panelurl = livewebinar_get_panel_url($livewebinar->widget_id)->out(false);
+    if (!$reportrequested) {
+        $reporturl = new moodle_url($PAGE->url, ['genreport' => 1]);
+        $reportbutton = $OUTPUT->single_button($reporturl, $genreportstr, 'post');
+    }
 }
 
 $recordingitems = [];
@@ -166,12 +138,11 @@ $templatedata = [
     'join_url' => $joinurl,
     'join_label' => $strjoin,
     'join_info' => $joininfo,
-    'show_report_section' => ($isadmin || $ismanager),
+    'show_report_section' => $ismanager,
     'report_requested' => $reportrequested,
     'report_text' => $reportqueuedstr,
-    'report_url' => $reporturl ? $reporturl->out(false) : '',
-    'report_label' => $genreportstr,
-    'app_panel_url' => $applink ? $applink->out(false) : '',
+    'report_button' => $reportbutton,
+    'app_panel_url' => $panelurl,
     'app_panel_label' => $strapppanel,
     'recordings_label' => $recordingslabel,
     'recordings' => !empty($recordingitems),

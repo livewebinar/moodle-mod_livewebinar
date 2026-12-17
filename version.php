@@ -21,11 +21,12 @@
  * @copyright  LiveWebinar by RTCLAB Sp. z o.o.
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_livewebinar';
-$plugin->version = 2026011903; // REMEMBER TO INCREASE EVERY UPDATE release !!!
-$plugin->release = '1.0.3';
-$plugin->requires = 2022112800; // 2017111300
+$plugin->version = 2026121700;
+$plugin->release = '1.0.4';
+$plugin->requires = 2022112800; // Moodle 4.1.
 $plugin->maturity = MATURITY_STABLE;
 $plugin->cron = 0;

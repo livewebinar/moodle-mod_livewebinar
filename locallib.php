@@ -24,6 +24,7 @@
  * @copyright  LiveWebinar by RTCLAB Sp. z o.o.
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
@@ -33,7 +34,7 @@ require_once($CFG->dirroot . '/mod/livewebinar/classes/client.php');
 // Constants.
 
 /**
- * Get course/cm/livewebinar objects from url parameters, and check for login/permissions.
+ * Get course/cm/livewebinar objects from URL parameters. The caller must enforce access checks.
  *
  * @return array Array of ($course, $cm, $livewebinar)
  */
@@ -56,10 +57,44 @@ function livewebinar_get_instance_setup() {
         throw new moodle_exception('invalidcoursemodule');
     }
 
-    require_login($course, true, $cm);
-
-    $context = context_module::instance($cm->id);
-    require_capability('mod/livewebinar:view', $context);
-
     return [$course, $cm, $livewebinar];
+}
+
+/**
+ * Link to the event using the visitor's own LiveWebinar session.
+ *
+ * @param int $widgetid LiveWebinar event ID
+ * @return moodle_url
+ */
+function livewebinar_get_panel_url(int $widgetid): moodle_url {
+    $domain = get_config('mod_livewebinar', 'appdomain') ?: 'https://app.livewebinar.com';
+    return new moodle_url(rtrim($domain, '/') . '/widgets/details/' . $widgetid);
+}
+
+/**
+ * Request a report at most once per activity in the current Moodle session.
+ *
+ * @param context $context Activity context
+ * @param stdClass $livewebinar Activity record
+ * @param mod_livewebinar_client $service LiveWebinar client
+ * @param stdClass $auth Credentials for the activity
+ */
+function livewebinar_request_report(
+    context $context,
+    stdClass $livewebinar,
+    mod_livewebinar_client $service,
+    stdClass $auth
+): void {
+    global $SESSION;
+
+    require_capability('mod/livewebinar:addinstance', $context);
+    $data = data_submitted();
+    if (empty($data->genreport) || empty($data->sesskey) || !confirm_sesskey($data->sesskey)) {
+        throw new moodle_exception('invalidsesskey');
+    }
+
+    if (empty($SESSION->mod_livewebinar_report_requested[$livewebinar->id])) {
+        $service->create_report($auth, $livewebinar->widget_id);
+        $SESSION->mod_livewebinar_report_requested[$livewebinar->id] = time();
+    }
 }

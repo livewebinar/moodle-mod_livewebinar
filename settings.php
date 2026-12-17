@@ -21,6 +21,7 @@
  * @copyright  LiveWebinar by RTCLAB Sp. z o.o.
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die();
 
 if ($ADMIN->fulltree) {
@@ -30,7 +31,7 @@ if ($ADMIN->fulltree) {
     $settings = new admin_settingpage('modsettinglivewebinar', get_string('pluginname', 'mod_livewebinar'));
 
     // Test connection if it is setup and user is on the settings page.
-    if (!CLI_SCRIPT && $PAGE->url == $CFG->wwwroot . '/' . $CFG->admin . '/settings.php?section=modsettinglivewebinar') {
+    if (!CLI_SCRIPT && $PAGE->pagetype === 'admin-setting-modsettinglivewebinar') {
         $status = get_string('connectionok', 'mod_livewebinar');
         $notifyclass = 'notifysuccess';
         $service = new mod_livewebinar_client();
@@ -74,7 +75,7 @@ if ($ADMIN->fulltree) {
         'mod_livewebinar/client_id',
         get_string('client_id', 'mod_livewebinar'),
         get_string('client_id_desc', 'mod_livewebinar'),
-        '',
+        null,
         PARAM_ALPHANUMEXT
     );
     $settings->add($clientid);
@@ -83,7 +84,7 @@ if ($ADMIN->fulltree) {
         'mod_livewebinar/client_secret',
         get_string('client_secret', 'mod_livewebinar'),
         get_string('client_secret_desc', 'mod_livewebinar'),
-        '',
+        null,
         PARAM_ALPHANUMEXT
     );
     $settings->add($clientsecret);

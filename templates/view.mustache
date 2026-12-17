@@ -10,8 +10,7 @@
         "show_report_section": true,
         "report_requested": false,
         "report_text": "Report will be emailed to you when it is ready.",
-        "report_url": "https://example.com/report",
-        "report_label": "Generate report",
+        "report_button": "<form method='post'><button>Generate report</button></form>",
         "app_panel_url": "https://example.com/panel",
         "app_panel_label": "App Panel",
         "recordings_label": "Recordings",
@@ -38,7 +37,7 @@
 {{report_text}}
 {{/report_requested}}
 {{^report_requested}}
-<a href="{{report_url}}">{{report_label}}</a>
+{{{report_button}}}
 {{/report_requested}}
 <br>
 <hr>

@@ -33,3 +33,12 @@ Save the settings to activate the integration.
 ### License
 
 GPL v3 or later. See the `LICENSE` file for details.
+
+### Panel access and reports
+
+Starting with 1.0.4, **App Panel** opens the event details using the visitor's
+own LiveWebinar session. Sign in with an account that has access to the event
+if prompted. The integration credentials are still used by Moodle for API calls.
+
+**Join Meeting** continues to open the room. **Generate report** requires
+permission to add LiveWebinar activities and a valid Moodle session.
