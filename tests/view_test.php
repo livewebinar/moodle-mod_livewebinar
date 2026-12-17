@@ -26,6 +26,8 @@ require_once($CFG->dirroot . '/mod/livewebinar/locallib.php');
  *
  * @package    mod_livewebinar
  * @category   test
+ * @covers     ::livewebinar_get_panel_url
+ * @covers     ::livewebinar_request_report
  * @copyright  2026 LiveWebinar by RTCLAB Sp. z o.o.
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
